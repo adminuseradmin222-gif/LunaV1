@@ -1,0 +1,16 @@
+services:
+  luna-coffe-atelier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: luna-coffe-atelier-app
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DB_PATH=/app/data/luna_coffe_atelier.db
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+    restart: unless-stopped
