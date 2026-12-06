@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DB_PATH=/app/data/luna_coffe_atelier.db
+    DB_PATH=/app/data/luna_cafe.db
 
 WORKDIR /app
 

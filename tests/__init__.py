@@ -1,1 +1,1 @@
-"""Suite de pruebas automatizadas de Luna Coffe Atelier."""
+"""Suite de pruebas automatizadas de Luna Café."""

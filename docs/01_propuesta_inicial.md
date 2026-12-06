@@ -1,13 +1,13 @@
-# Propuesta Inicial del Proyecto — Luna Coffe Atelier
+# Propuesta Inicial del Proyecto — Luna Café
 
 ## 1. Nombre del Proyecto
-**Luna Coffe Atelier: Plataforma Web Inteligente para la Gestión de Pedidos, Inventario y Análisis Comercial con IA.**
+**Luna Café: Plataforma Web Inteligente para la Gestión de Pedidos, Inventario y Análisis Comercial con IA.**
 
 ## 2. Descripción de la Empresa
-**Luna Coffe Atelier** es una cafetería de especialidad ficticia orientada al consumo urbano, con una oferta diversificada que incluye café caliente, bebidas frías, tés e infusiones y repostería artesanal. Atiende ventas presenciales de alta rotación diaria, por lo que requiere control ágil de pedidos y reposición oportuna de insumos.
+**Luna Café** es una cafetería de especialidad ficticia orientada al consumo urbano, con una oferta diversificada que incluye café caliente, bebidas frías, tés e infusiones y repostería artesanal. Atiende ventas presenciales de alta rotación diaria, por lo que requiere control ágil de pedidos y reposición oportuna de insumos.
 
 ## 3. Planteamiento del Problema
-Actualmente, Luna Coffe Atelier gestiona el registro de pedidos, el control de existencias y el análisis de ventas mediante procesos manuales. Esta forma de trabajo genera:
+Actualmente, Luna Café gestiona el registro de pedidos, el control de existencias y el análisis de ventas mediante procesos manuales. Esta forma de trabajo genera:
 - Riesgo de errores en el cálculo de importes y registro de órdenes.
 - Desfase entre las ventas reales y el inventario disponible, provocando quiebres de stock imprevistos.
 - Falta de alertas tempranas cuando un producto alcanza su umbral mínimo.

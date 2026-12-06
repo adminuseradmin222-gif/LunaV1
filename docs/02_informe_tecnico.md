@@ -1,7 +1,7 @@
-# Informe Técnico Final — Proyecto Luna Coffe Atelier
+# Informe Técnico Final — Proyecto Luna Café
 
 ## 1. Introducción y Planteamiento del Problema
-**Luna Coffe Atelier** es una cafetería ficticia enfocada en bebidas de especialidad y repostería artesanal. En su operación diaria enfrentaba procesos manuales para el registro de pedidos, la actualización de existencias y el análisis de ventas. Esto generaba:
+**Luna Café** es una cafetería ficticia enfocada en bebidas de especialidad y repostería artesanal. En su operación diaria enfrentaba procesos manuales para el registro de pedidos, la actualización de existencias y el análisis de ventas. Esto generaba:
 - Errores de cálculo en órdenes con múltiples productos.
 - Desfases entre ventas reales y stock disponible, ocasionando quiebres de inventario.
 - Ausencia de alertas tempranas cuando un insumo o producto alcanzaba su stock mínimo.
@@ -14,7 +14,7 @@ Para resolver esta problemática se diseñó e implementó un prototipo web func
 ## 2. Objetivos
 
 ### Objetivo General
-Desarrollar un prototipo web funcional para Luna Coffe Atelier que integre la gestión de pedidos, el control automatizado de inventario, la visualización de indicadores y el análisis comercial con inteligencia artificial, empaquetado con Docker y validado mediante CI.
+Desarrollar un prototipo web funcional para Luna Café que integre la gestión de pedidos, el control automatizado de inventario, la visualización de indicadores y el análisis comercial con inteligencia artificial, empaquetado con Docker y validado mediante CI.
 
 ### Objetivos Específicos
 1. Persistir productos, pedidos, detalles de venta y alertas de inventario en **SQLite** con integridad transaccional.
@@ -105,8 +105,8 @@ Cada vez que se confirma un pedido (`create_order`) o se modifica el stock (`upd
 ## 7. Implementación de Docker y CI/CD
 
 - **`Dockerfile`**: Basado en `python:3.12-slim`, instala `requirements.txt`, copia `src/`, `.streamlit/` y `app.py`, expone el puerto `8501` e incluye `HEALTHCHECK` sobre `/_stcore/health`.
-- **`docker-compose.yml`**: Levanta el servicio `luna-coffe-atelier` mapeando `8501:8501`, configurando variables de entorno y montando el volumen `./data:/app/data` para persistir la base de datos SQLite entre reinicios.
-- **GitHub Actions (`.github/workflows/ci.yml`)**: Se activa en `push` y `pull_request` sobre `main` y `master`, descarga el código, configura Python 3.12, instala dependencias, ejecuta `pytest -v` y construye la imagen Docker (`docker build -t luna-coffe-atelier:ci .`). Si cualquier prueba falla, el pipeline se detiene y reporta el error. *(Nota: el flujo valida pruebas y construcción de imagen Docker; no realiza despliegue automático a un servidor remoto).*
+- **`docker-compose.yml`**: Levanta el servicio `luna-cafe` mapeando `8501:8501`, configurando variables de entorno y montando el volumen `./data:/app/data` para persistir la base de datos SQLite entre reinicios.
+- **GitHub Actions (`.github/workflows/ci.yml`)**: Se activa en `push` y `pull_request` sobre `main` y `master`, descarga el código, configura Python 3.12, instala dependencias, ejecuta `pytest -v` y construye la imagen Docker (`docker build -t luna-cafe:ci .`). Si cualquier prueba falla, el pipeline se detiene y reporta el error. *(Nota: el flujo valida pruebas y construcción de imagen Docker; no realiza despliegue automático a un servidor remoto).*
 
 ---
 
@@ -158,10 +158,10 @@ Para completar la entrega académica, adjuntar las capturas obtenidas tras ejecu
 3. **Inventario y automatización** mostrando el stock descontado y el reporte de reposición.
 4. **Asistente IA y Reposición Inteligente** respondiendo una consulta con datos reales de SQLite.
 5. **Terminal / Docker Desktop** mostrando `pytest -v` y el contenedor en ejecución.
-6. **GitHub Actions** mostrando la ejecución del workflow `Luna Coffe Atelier CI`.
+6. **GitHub Actions** mostrando la ejecución del workflow `Luna Café CI`.
 
 ---
 
 ## 11. Conclusiones
 
-El prototipo **Luna Coffe Atelier** demuestra cómo integrar de forma práctica y mantenible la gestión operativa (pedidos e inventario en SQLite), la automatización de alertas, el análisis comercial con inteligencia artificial (OpenAI API) y prácticas modernas de ingeniería de software (Pytest, Docker y GitHub Actions). La arquitectura modular facilita futuras extensiones como autenticación por roles, integración con impresoras de tickets o pronóstico de demanda multi-sucursal.
+El prototipo **Luna Café** demuestra cómo integrar de forma práctica y mantenible la gestión operativa (pedidos e inventario en SQLite), la automatización de alertas, el análisis comercial con inteligencia artificial (OpenAI API) y prácticas modernas de ingeniería de software (Pytest, Docker y GitHub Actions). La arquitectura modular facilita futuras extensiones como autenticación por roles, integración con impresoras de tickets o pronóstico de demanda multi-sucursal.

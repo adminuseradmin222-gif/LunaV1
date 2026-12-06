@@ -18,7 +18,7 @@ from src.automation import generate_restock_report, get_active_alerts
 from src.config import get_openai_api_key, get_openai_base_url, get_openai_model
 from src.inventory import list_products
 
-SYSTEM_PROMPT = """Eres el asistente administrativo analítico de la cafetería Luna Coffe Atelier.
+SYSTEM_PROMPT = """Eres el asistente administrativo analítico de la cafetería Luna Café.
 Tu función es responder consultas del administrador usando ÚNICAMENTE los datos reales proporcionados en el contexto JSON.
 
 Reglas estrictas:
@@ -31,7 +31,7 @@ Reglas estrictas:
 5. Responde en español profesional y conciso."""
 
 
-RESTOCK_SYSTEM_PROMPT = """Eres el especialista en cadena de suministro y reposición de Luna Coffe Atelier.
+RESTOCK_SYSTEM_PROMPT = """Eres el especialista en cadena de suministro y reposición de Luna Café.
 Analiza el contexto JSON con historial de ventas, existencias actuales, stock mínimo y el reporte cuantitativo de reposición.
 
 Reglas estrictas:
@@ -70,7 +70,7 @@ def build_admin_prompt(question: str, context: dict[str, Any]) -> str:
     """Construye el prompt de usuario inyectando el contexto real de SQLite."""
     context_json = json.dumps(context, ensure_ascii=False, indent=2)
     return (
-        f"Datos reales actuales de Luna Coffe Atelier (SQLite):\n"
+        f"Datos reales actuales de Luna Café (SQLite):\n"
         f"```json\n{context_json}\n```\n\n"
         f"Consulta del administrador: {question.strip()}"
     )
@@ -116,7 +116,7 @@ def _call_openai(
             "content": None,
             "error": (
                 f"No se pudo conectar con el servicio de OpenAI ({type(exc).__name__}: {exc}). "
-                "Verifica tu conexión o cuota de API. Los módulos operativos de Luna Coffe Atelier no se ven afectados."
+                "Verifica tu conexión o cuota de API. Los módulos operativos de Luna Café no se ven afectados."
             ),
         }
 
@@ -160,7 +160,7 @@ def generate_smart_restock_recommendations(
         "full_inventory": context["full_inventory"],
     }
     user_prompt = (
-        "Genera un plan inteligente de reposición para Luna Coffe Atelier combinando "
+        "Genera un plan inteligente de reposición para Luna Café combinando "
         "el historial de ventas, las existencias actuales y el stock mínimo:\n"
         f"```json\n{json.dumps(focused_context, ensure_ascii=False, indent=2)}\n```"
     )

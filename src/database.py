@@ -1,4 +1,4 @@
-"""Gestión de conexión, esquema y datos iniciales en SQLite para Luna Coffe Atelier."""
+"""Gestión de conexión, esquema y datos iniciales en SQLite para Luna Café."""
 
 from __future__ import annotations
 

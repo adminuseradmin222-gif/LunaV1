@@ -1,4 +1,4 @@
-"""Fixtures compartidos de Pytest para Luna Coffe Atelier."""
+"""Fixtures compartidos de Pytest para Luna Café."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from src.inventory import add_product
 @pytest.fixture()
 def empty_db(tmp_path: Path) -> Path:
     """Crea una base de datos SQLite limpia sin datos semilla."""
-    db_file = tmp_path / "test_luna_coffe_atelier.db"
+    db_file = tmp_path / "test_luna_cafe.db"
     init_db(db_path=db_file, seed=False)
     return db_file
 

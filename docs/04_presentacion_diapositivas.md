@@ -1,11 +1,11 @@
-# Estructura de Presentación Final — Luna Coffe Atelier
+# Estructura de Presentación Final — Luna Café
 
 **Duración sugerida:** 8 a 10 minutos + preguntas.
 
 ---
 
 ## Diapositiva 1: Portada
-- **Título:** Luna Coffe Atelier — Gestión Comercial, Inventario Automatizado e IA
+- **Título:** Luna Café — Gestión Comercial, Inventario Automatizado e IA
 - **Subtítulo:** Proyecto Final — Herramientas de Desarrollo Profesional TIC
 - **Integrantes / Fecha**
 

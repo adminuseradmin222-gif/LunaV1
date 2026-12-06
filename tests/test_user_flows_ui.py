@@ -11,7 +11,7 @@ APP_PATH = Path(__file__).resolve().parent.parent / "app.py"
 
 
 def _new_app(tmp_path: Path, monkeypatch) -> AppTest:
-    db_file = tmp_path / "ui_luna_coffe_atelier.db"
+    db_file = tmp_path / "ui_luna_cafe.db"
     monkeypatch.setenv("DB_PATH", str(db_file))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     at = AppTest.from_file(APP_PATH, default_timeout=15)

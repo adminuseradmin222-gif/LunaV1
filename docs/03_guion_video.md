@@ -1,4 +1,4 @@
-# Guion de Video de Demostración — Luna Coffe Atelier (Máx. 5 minutos)
+# Guion de Video de Demostración — Luna Café (Máx. 5 minutos)
 
 **Duración objetivo:** 4:30 – 5:00 minutos  
 **Formato:** Grabación de pantalla con narración en vivo.
@@ -8,7 +8,7 @@
 ## Escena 1: Introducción y Arquitectura (0:00 – 0:40)
 - **Pantalla:** Diapositiva inicial o `README.md` y vista rápida de la estructura de carpetas en VS Code.
 - **Narración:**
-  > "Hola, somos el equipo de Luna Coffe Atelier. Presentamos nuestro prototipo web para resolver los problemas de registro manual de pedidos, control de inventario y falta de visibilidad comercial en una cafetería. La solución integra Python, Streamlit, SQLite, OpenAI API, Pytest, Docker y GitHub Actions."
+  > "Hola, somos el equipo de Luna Café. Presentamos nuestro prototipo web para resolver los problemas de registro manual de pedidos, control de inventario y falta de visibilidad comercial en una cafetería. La solución integra Python, Streamlit, SQLite, OpenAI API, Pytest, Docker y GitHub Actions."
 
 ## Escena 2: Dashboard Administrativo en Tiempo Real (0:40 – 1:30)
 - **Pantalla:** Pestaña `📊 Dashboard` en `http://localhost:8501`.

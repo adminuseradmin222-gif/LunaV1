@@ -1,1 +1,1 @@
-"""Paquete principal de Luna Coffe Atelier."""
+"""Paquete principal de Luna Café."""

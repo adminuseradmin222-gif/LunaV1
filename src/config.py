@@ -1,4 +1,4 @@
-"""Configuración centralizada de Luna Coffe Atelier mediante variables de entorno."""
+"""Configuración centralizada de Luna Café mediante variables de entorno."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ load_dotenv(BASE_DIR / ".env")
 
 def get_db_path() -> Path:
     """Devuelve la ruta al archivo SQLite, asegurando que su carpeta exista."""
-    raw_path = os.getenv("DB_PATH", str(BASE_DIR / "data" / "luna_coffe_atelier.db"))
+    raw_path = os.getenv("DB_PATH", str(BASE_DIR / "data" / "luna_cafe.db"))
     db_path = Path(raw_path)
     if not db_path.is_absolute():
         db_path = BASE_DIR / db_path

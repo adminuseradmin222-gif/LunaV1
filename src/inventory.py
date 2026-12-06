@@ -1,4 +1,4 @@
-"""Módulo de gestión de inventario de Luna Coffe Atelier."""
+"""Módulo de gestión de inventario de Luna Café."""
 
 from __future__ import annotations
 

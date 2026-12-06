@@ -1,6 +1,6 @@
-# ☕ Luna Coffe Atelier — Sistema Inteligente de Gestión Comercial e Inventario
+# ☕ Luna Café — Sistema Inteligente de Gestión Comercial e Inventario
 
-Prototipo funcional desarrollado para la gestión integral de una cafetería moderna (**Luna Coffe Atelier**), integrando **Python**, **Streamlit**, **SQLite**, **OpenAI API**, **Pytest**, **Docker / Docker Compose** y **GitHub Actions**.
+Prototipo funcional desarrollado para la gestión integral de una cafetería moderna (**Luna Café**), integrando **Python**, **Streamlit**, **SQLite**, **OpenAI API**, **Pytest**, **Docker / Docker Compose** y **GitHub Actions**.
 
 ---
 
@@ -29,7 +29,7 @@ Prototipo funcional desarrollado para la gestión integral de una cafetería mod
 
 ```text
 ├── .github/workflows/ci.yml       # Pipeline CI (Pytest + Docker build)
-├── .streamlit/config.toml         # Tema visual de Luna Coffe Atelier
+├── .streamlit/config.toml         # Tema visual de Luna Café
 ├── docs/                          # Entregables académicos
 │   ├── 01_propuesta_inicial.md
 │   ├── 02_informe_tecnico.md
@@ -75,7 +75,7 @@ Contenido de `.env`:
 ```env
 OPENAI_API_KEY=sk-tu-api-key-aqui
 OPENAI_MODEL=gpt-4o-mini
-DB_PATH=data/luna_coffe_atelier.db
+DB_PATH=data/luna_cafe.db
 ```
 
 > ⚠️ **Seguridad:** Nunca subas el archivo `.env` ni credenciales reales a GitHub.
@@ -109,7 +109,7 @@ docker compose up --build
 ```
 
 - La aplicación estará disponible en `http://localhost:8501`.
-- La base de datos SQLite se persiste en `./data/luna_coffe_atelier.db` mediante el volumen `./data:/app/data`.
+- La base de datos SQLite se persiste en `./data/luna_cafe.db` mediante el volumen `./data:/app/data`.
 - Para detener el contenedor:
 
 ```powershell
@@ -126,4 +126,4 @@ El archivo `.github/workflows/ci.yml` se ejecuta automáticamente en cada `push`
 2. Configura Python 3.12 (`actions/setup-python@v5`).
 3. Instala dependencias desde `requirements.txt`.
 4. Ejecuta `pytest -v` (si alguna prueba falla, el pipeline se detiene y reporta el error).
-5. Construye la imagen Docker (`docker build -t luna-coffe-atelier:ci .`).
+5. Construye la imagen Docker (`docker build -t luna-cafe:ci .`).

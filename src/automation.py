@@ -1,4 +1,4 @@
-"""Módulo de automatización de alertas y reportes de reposición de Luna Coffe Atelier."""
+"""Módulo de automatización de alertas y reportes de reposición de Luna Café."""
 
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def format_restock_report_markdown(report_items: list[dict[str, Any]]) -> str:
     """Formatea el reporte de reposición en Markdown para descarga o visualización."""
     generated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        "# Reporte Automatizado de Reposición - Luna Coffe Atelier",
+        "# Reporte Automatizado de Reposición - Luna Café",
         f"**Fecha de generación:** {generated_at}",
         "",
     ]
