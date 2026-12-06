@@ -119,3 +119,46 @@ def restock_product(
         new_stock=product["stock"] + int(quantity_to_add),
         db_path=db_path,
     )
+
+
+def update_product(
+    product_id: int,
+    name: str,
+    category: str,
+    price: float,
+    min_stock: int,
+    unit: str,
+    db_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """Actualiza los datos comerciales de un producto y sincroniza alertas."""
+    if price < 0 or min_stock < 0:
+        raise ValueError("El precio y el stock mínimo no pueden ser negativos.")
+    if not name.strip():
+        raise ValueError("El nombre del producto es obligatorio.")
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with get_connection(db_path) as conn:
+        row = conn.execute("SELECT id FROM products WHERE id = ?", (product_id,)).fetchone()
+        if row is None:
+            raise ProductNotFoundError(f"Producto con ID {product_id} no encontrado.")
+        conn.execute(
+            """
+            UPDATE products
+            SET name = ?, category = ?, price = ?, min_stock = ?, unit = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (
+                name.strip(),
+                category.strip(),
+                round(float(price), 2),
+                int(min_stock),
+                unit.strip() or "unidades",
+                now,
+                product_id,
+            ),
+        )
+
+    from src.automation import sync_inventory_alerts
+
+    sync_inventory_alerts(db_path=db_path)
+    return get_product(product_id, db_path=db_path)

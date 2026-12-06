@@ -34,7 +34,7 @@ def get_connection(db_path: Path | str | None = None) -> Iterator[sqlite3.Connec
 
 
 def init_db(db_path: Path | str | None = None, seed: bool = True) -> None:
-    """Inicializa las tablas de SQLite y carga datos iniciales si está vacía."""
+    """Inicializa las tablas de SQLite, aplica migraciones seguras y carga datos iniciales."""
     with get_connection(db_path) as conn:
         conn.executescript(
             """
@@ -52,6 +52,7 @@ def init_db(db_path: Path | str | None = None, seed: bool = True) -> None:
             CREATE TABLE IF NOT EXISTS orders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 customer_name TEXT NOT NULL DEFAULT 'Cliente General',
+                payment_method TEXT NOT NULL DEFAULT 'Efectivo',
                 total REAL NOT NULL CHECK (total >= 0),
                 status TEXT NOT NULL DEFAULT 'Completado',
                 created_at TEXT NOT NULL
@@ -81,11 +82,29 @@ def init_db(db_path: Path | str | None = None, seed: bool = True) -> None:
                 FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS cash_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                opening_amount REAL NOT NULL CHECK (opening_amount >= 0),
+                closing_amount REAL,
+                expected_cash REAL,
+                status TEXT NOT NULL DEFAULT 'Abierta',
+                notes TEXT DEFAULT '',
+                opened_at TEXT NOT NULL,
+                closed_at TEXT
+            );
+
             CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
             CREATE INDEX IF NOT EXISTS idx_order_items_product ON order_items(product_id);
             CREATE INDEX IF NOT EXISTS idx_alerts_active ON inventory_alerts(product_id, is_active);
             """
         )
+
+        # Migración segura si la tabla orders ya existía sin payment_method
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(orders)").fetchall()}
+        if "payment_method" not in cols:
+            conn.execute(
+                "ALTER TABLE orders ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'Efectivo'"
+            )
 
         if seed:
             seed_initial_data(conn)
@@ -127,30 +146,33 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
 
     base_dt = datetime.now()
     sample_orders = [
-        (6, "Lucía Fernández", [("Cappuccino Clásico", 2), ("Croissant de Mantequilla", 2)]),
-        (6, "Carlos Mendoza", [("Espresso Doble", 1), ("Brownie Artesanal", 1)]),
-        (5, "Andrea Quispe", [("Latte Vainilla", 2), ("Cheesecake de Maracuyá", 1)]),
-        (5, "Mateo Rojas", [("Cold Brew", 2), ("Croissant de Mantequilla", 1)]),
-        (4, "Sofía Paredes", [("Cappuccino Clásico", 3), ("Muffin de Arándanos", 2)]),
-        (4, "Diego Torres", [("Americano", 2), ("Brownie Artesanal", 1)]),
-        (3, "Valeria Castro", [("Frappé Mocha", 2), ("Cheesecake de Maracuyá", 2)]),
-        (3, "Javier Morales", [("Cappuccino Clásico", 2), ("Espresso Doble", 2)]),
-        (2, "Camila Vargas", [("Latte Vainilla", 3), ("Croissant de Mantequilla", 3)]),
-        (2, "Sebastián Díaz", [("Cold Brew", 3), ("Té Chai Especiado", 1)]),
-        (1, "Paula Herrera", [("Cappuccino Clásico", 2), ("Frappé Mocha", 1)]),
-        (1, "Andrés Silva", [("Americano", 3), ("Croissant de Mantequilla", 2)]),
-        (0, "Elena Ramírez", [("Latte Vainilla", 2), ("Matcha Latte", 1)]),
-        (0, "Gabriel Núñez", [("Cappuccino Clásico", 1), ("Cold Brew", 2)]),
+        (6, "Lucía Fernández", "Tarjeta", [("Cappuccino Clásico", 2), ("Croissant de Mantequilla", 2)]),
+        (6, "Carlos Mendoza", "Efectivo", [("Espresso Doble", 1), ("Brownie Artesanal", 1)]),
+        (5, "Andrea Quispe", "Yape / Plin", [("Latte Vainilla", 2), ("Cheesecake de Maracuyá", 1)]),
+        (5, "Mateo Rojas", "Efectivo", [("Cold Brew", 2), ("Croissant de Mantequilla", 1)]),
+        (4, "Sofía Paredes", "Tarjeta", [("Cappuccino Clásico", 3), ("Muffin de Arándanos", 2)]),
+        (4, "Diego Torres", "Efectivo", [("Americano", 2), ("Brownie Artesanal", 1)]),
+        (3, "Valeria Castro", "Yape / Plin", [("Frappé Mocha", 2), ("Cheesecake de Maracuyá", 2)]),
+        (3, "Javier Morales", "Efectivo", [("Cappuccino Clásico", 2), ("Espresso Doble", 2)]),
+        (2, "Camila Vargas", "Tarjeta", [("Latte Vainilla", 3), ("Croissant de Mantequilla", 3)]),
+        (2, "Sebastián Díaz", "Yape / Plin", [("Cold Brew", 3), ("Té Chai Especiado", 1)]),
+        (1, "Paula Herrera", "Efectivo", [("Cappuccino Clásico", 2), ("Frappé Mocha", 1)]),
+        (1, "Andrés Silva", "Tarjeta", [("Americano", 3), ("Croissant de Mantequilla", 2)]),
+        (0, "Elena Ramírez", "Yape / Plin", [("Latte Vainilla", 2), ("Matcha Latte", 1)]),
+        (0, "Gabriel Núñez", "Efectivo", [("Cappuccino Clásico", 1), ("Cold Brew", 2)]),
     ]
 
-    for days_ago, customer, items in sample_orders:
+    for days_ago, customer, pay_method, items in sample_orders:
         created_at = (base_dt - timedelta(days=days_ago, hours=(days_ago % 5) + 1)).strftime(
             "%Y-%m-%d %H:%M:%S"
         )
         total = sum(product_map[name][1] * qty for name, qty in items)
         cur = conn.execute(
-            "INSERT INTO orders (customer_name, total, status, created_at) VALUES (?, ?, 'Completado', ?)",
-            (customer, round(total, 2), created_at),
+            """
+            INSERT INTO orders (customer_name, payment_method, total, status, created_at)
+            VALUES (?, ?, ?, 'Completado', ?)
+            """,
+            (customer, pay_method, round(total, 2), created_at),
         )
         order_id = cur.lastrowid
         for name, qty in items:
@@ -163,7 +185,6 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
                 (order_id, pid, qty, price, round(price * qty, 2)),
             )
 
-    # Generar alertas iniciales para los productos que arrancan con stock <= min_stock
     low_rows = conn.execute(
         "SELECT id, name, stock, min_stock FROM products WHERE stock <= min_stock"
     ).fetchall()

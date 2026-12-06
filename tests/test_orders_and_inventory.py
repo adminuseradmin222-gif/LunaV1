@@ -6,8 +6,23 @@ from pathlib import Path
 
 import pytest
 
-from src.inventory import InsufficientStockError, get_product, list_products, restock_product
-from src.orders import calculate_order_total, create_order, get_order_details, list_orders
+from src.inventory import (
+    InsufficientStockError,
+    get_product,
+    list_products,
+    restock_product,
+    update_product,
+)
+from src.orders import (
+    calculate_order_total,
+    cancel_order,
+    close_cash_register,
+    create_order,
+    get_cash_summary,
+    get_order_details,
+    list_orders,
+    open_cash_register,
+)
 
 
 def test_calculate_order_total(sample_db: Path) -> None:
@@ -75,3 +90,37 @@ def test_restock_product_increases_stock(sample_db: Path) -> None:
 
     updated = restock_product(cb_id, 10, db_path=sample_db)
     assert updated["stock"] == 12
+
+
+def test_cancel_order_restores_stock_and_cash_register_flow(sample_db: Path) -> None:
+    products = {p["name"]: p for p in list_products(db_path=sample_db)}
+    esp_id = products["Espresso"]["id"]
+
+    session = open_cash_register(100.0, db_path=sample_db)
+    order = create_order(
+        [{"product_id": esp_id, "quantity": 3}],
+        customer_name="Cliente Caja",
+        payment_method="Efectivo",
+        db_path=sample_db,
+    )
+    assert get_product(esp_id, db_path=sample_db)["stock"] == 17
+
+    summary = get_cash_summary(session["id"], db_path=sample_db)
+    assert summary["cash_sales"] == 24.0
+    assert summary["expected_cash"] == 124.0
+
+    cancel_order(order["order_id"], db_path=sample_db)
+    assert get_product(esp_id, db_path=sample_db)["stock"] == 20
+
+    closed = close_cash_register(session["id"], closing_amount=100.0, db_path=sample_db)
+    assert closed["session"]["status"] == "Cerrada"
+    assert closed["total_sales"] == 0.0
+
+
+def test_update_product_details(sample_db: Path) -> None:
+    products = {p["name"]: p for p in list_products(db_path=sample_db)}
+    esp_id = products["Espresso"]["id"]
+    updated = update_product(esp_id, "Espresso Doble", "Café Caliente", 9.5, 10, "tazas", db_path=sample_db)
+    assert updated["name"] == "Espresso Doble"
+    assert updated["price"] == 9.5
+    assert updated["min_stock"] == 10

@@ -36,6 +36,11 @@ def test_user_flow_create_order_from_ui(tmp_path: Path, monkeypatch) -> None:
     at.sidebar.radio[0].set_value("🧾 Gestión de Pedidos").run()
     assert not at.exception
 
+    # Abrir caja del turno
+    open_btn = next(b for b in at.button if b.label == "Abrir Caja")
+    open_btn.click().run()
+    assert not at.exception
+
     # Agregar producto al carrito
     add_btn = next(b for b in at.button if b.label == "Agregar al pedido")
     add_btn.click().run()

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pandas as pd
 import plotly.express as px
@@ -16,6 +16,8 @@ from src.analytics import (
     get_daily_sales,
     get_dashboard_kpis,
     get_sales_by_category,
+    get_sales_report_rows,
+    get_top_customers,
     get_top_selling_products,
 )
 from src.automation import (
@@ -31,13 +33,20 @@ from src.inventory import (
     add_product,
     list_products,
     restock_product,
+    update_product,
     update_product_stock,
 )
 from src.orders import (
+    VALID_PAYMENT_METHODS,
     calculate_order_total,
+    cancel_order,
+    close_cash_register,
     create_order,
+    get_active_cash_session,
+    get_cash_summary,
     get_order_details,
     list_orders,
+    open_cash_register,
 )
 
 st.set_page_config(
@@ -433,10 +442,32 @@ def render_sidebar() -> str:
 def render_dashboard() -> None:
     _topbar(
         "Panel General — Luna Café",
-        "Indicadores de ventas, rotación de carta y estado del inventario en tiempo real",
+        "Indicadores de ventas, rotación de carta, clientes y estado del inventario en tiempo real",
     )
 
-    kpis = get_dashboard_kpis()
+    with st.container(border=True):
+        d1, d2, d3 = st.columns([1, 1, 1.2])
+        today = datetime.now().date()
+        start_dt = d1.date_input("Desde", value=today - timedelta(days=30), key="dash_start")
+        end_dt = d2.date_input("Hasta", value=today, key="dash_end")
+        start_str = start_dt.strftime("%Y-%m-%d")
+        end_str = end_dt.strftime("%Y-%m-%d")
+        report_rows = get_sales_report_rows(start_date=start_str, end_date=end_str)
+        with d3:
+            st.markdown("<div style='height:1.65rem;'></div>", unsafe_allow_html=True)
+            if report_rows:
+                csv_sales = pd.DataFrame(report_rows).to_csv(index=False).encode("utf-8")
+                st.download_button(
+                    "⬇️ Exportar Ventas (.csv)",
+                    data=csv_sales,
+                    file_name=f"ventas_luna_cafe_{start_str}_{end_str}.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
+            else:
+                st.caption("Sin ventas en el rango seleccionado.")
+
+    kpis = get_dashboard_kpis(start_date=start_str, end_date=end_str)
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Ventas Totales", f"S/ {kpis['total_sales']:,.2f}")
     col2.metric("Pedidos Registrados", f"{kpis['total_orders']}")
@@ -464,7 +495,7 @@ def render_dashboard() -> None:
     with chart_col1:
         with st.container(border=True):
             st.subheader("Tendencia de Ventas Diarias")
-            daily_sales = get_daily_sales()
+            daily_sales = get_daily_sales(start_date=start_str, end_date=end_str)
             if daily_sales:
                 df_daily = pd.DataFrame(daily_sales)
                 fig_daily = px.area(
@@ -487,12 +518,12 @@ def render_dashboard() -> None:
                 )
                 st.plotly_chart(fig_daily, use_container_width=True)
             else:
-                st.info("Aún no hay ventas registradas.")
+                st.info("Aún no hay ventas en este rango.")
 
     with chart_col2:
         with st.container(border=True):
             st.subheader("Productos Más Vendidos")
-            top_products = get_top_selling_products(limit=6)
+            top_products = get_top_selling_products(limit=6, start_date=start_str, end_date=end_str)
             if top_products:
                 df_top = pd.DataFrame(top_products)
                 fig_top = px.bar(
@@ -523,7 +554,7 @@ def render_dashboard() -> None:
     with cat_col:
         with st.container(border=True):
             st.subheader("Ingresos por Categoría")
-            cat_sales = get_sales_by_category()
+            cat_sales = get_sales_by_category(start_date=start_str, end_date=end_str)
             if cat_sales:
                 df_cat = pd.DataFrame(cat_sales)
                 fig_cat = px.pie(
@@ -570,15 +601,77 @@ def render_dashboard() -> None:
                 )
                 st.dataframe(view_df, use_container_width=True, hide_index=True, height=285)
 
+    with st.container(border=True):
+        st.subheader("Clientes Frecuentes")
+        customers = get_top_customers(limit=10, start_date=start_str, end_date=end_str)
+        if customers:
+            df_cust = pd.DataFrame(customers).rename(
+                columns={
+                    "customer_name": "Cliente",
+                    "orders_count": "Pedidos",
+                    "total_spent": "Total Comprado (S/)",
+                    "last_order_at": "Último Pedido",
+                }
+            )
+            st.dataframe(df_cust, use_container_width=True, hide_index=True)
+        else:
+            st.info("No hay clientes registrados en este rango de fechas.")
+
 
 def render_orders() -> None:
     _topbar(
-        "Gestión de Pedidos",
-        "Selección rápida de la carta, cálculo de importes y descuento automático en SQLite",
+        "Caja y Gestión de Pedidos",
+        "Control de turno de caja, toma de pedidos, método de pago y descuento automático en SQLite",
     )
 
     if "cart" not in st.session_state:
         st.session_state["cart"] = []
+
+    # Bloque de Caja del Turno
+    active_cash = get_active_cash_session()
+    with st.container(border=True):
+        if active_cash is None:
+            c_info, c_amt, c_btn = st.columns([2.2, 1, 1])
+            c_info.markdown(
+                "**🔓 Caja Cerrada** — Inicia el turno con tu fondo de caja para llevar el cuadre de efectivo."
+            )
+            open_amt = c_amt.number_input(
+                "Monto inicial (S/)", min_value=0.0, value=100.0, step=10.0, label_visibility="collapsed"
+            )
+            if c_btn.button("Abrir Caja", type="primary", use_container_width=True):
+                open_cash_register(opening_amount=float(open_amt))
+                st.success(f"Caja abierta con S/ {open_amt:,.2f}.")
+                st.rerun()
+        else:
+            cash_sum = get_cash_summary(active_cash["id"])
+            m1, m2, m3, m4, m5 = st.columns(5)
+            m1.metric("Caja Abierta (Fondo)", f"S/ {active_cash['opening_amount']:,.2f}")
+            m2.metric("Ventas Efectivo", f"S/ {cash_sum['cash_sales']:,.2f}")
+            m3.metric("Ventas Tarjeta", f"S/ {cash_sum['card_sales']:,.2f}")
+            m4.metric("Ventas Yape / Plin", f"S/ {cash_sum['digital_sales']:,.2f}")
+            m5.metric("Efectivo Esperado", f"S/ {cash_sum['expected_cash']:,.2f}")
+
+            with st.expander("🔒 Cerrar Turno de Caja"):
+                cc1, cc2, cc3 = st.columns([1, 1.5, 1])
+                counted = cc1.number_input(
+                    "Efectivo contado (S/)",
+                    min_value=0.0,
+                    value=float(cash_sum["expected_cash"]),
+                    step=5.0,
+                )
+                close_notes = cc2.text_input("Observaciones de cierre", placeholder="Ej. Sin novedades")
+                with cc3:
+                    st.markdown("<div style='height:1.65rem;'></div>", unsafe_allow_html=True)
+                    if st.button("Confirmar Cierre de Caja", use_container_width=True):
+                        closed = close_cash_register(
+                            active_cash["id"], closing_amount=float(counted), notes=close_notes
+                        )
+                        diff = round(float(counted) - closed["expected_cash"], 2)
+                        st.success(
+                            f"Caja cerrada. Ventas del turno: S/ {closed['total_sales']:,.2f} "
+                            f"({closed['orders_count']} pedidos). Diferencia en efectivo: S/ {diff:+.2f}."
+                        )
+                        st.rerun()
 
     products = list_products()
     available_products = [p for p in products if p["stock"] > 0]
@@ -640,27 +733,41 @@ def render_orders() -> None:
 
         with st.container(border=True):
             st.subheader("Historial Reciente de Pedidos")
-            orders = list_orders(limit=15)
+            orders = list_orders(limit=20)
             if orders:
                 df_orders = pd.DataFrame(orders).rename(
                     columns={
                         "id": "ID",
                         "customer_name": "Cliente",
+                        "payment_method": "Pago",
                         "total": "Total (S/)",
                         "total_items": "Ítems",
+                        "status": "Estado",
                         "created_at": "Fecha",
                     }
                 )
                 st.dataframe(
-                    df_orders[["ID", "Cliente", "Ítems", "Total (S/)", "Fecha"]],
+                    df_orders[["ID", "Cliente", "Pago", "Ítems", "Total (S/)", "Estado", "Fecha"]],
                     use_container_width=True,
                     hide_index=True,
-                    height=205,
+                    height=210,
                 )
-                selected_order_id = st.selectbox(
-                    "Consultar detalle de pedido #",
+                sel_col, act_col = st.columns([1.4, 1])
+                selected_order_id = sel_col.selectbox(
+                    "Consultar / gestionar pedido #",
                     [o["id"] for o in orders],
                 )
+                selected_order = next(o for o in orders if o["id"] == selected_order_id)
+                with act_col:
+                    st.markdown("<div style='height:1.65rem;'></div>", unsafe_allow_html=True)
+                    if selected_order["status"] != "Anulado":
+                        if st.button("↩️ Anular pedido", use_container_width=True):
+                            cancel_order(int(selected_order_id))
+                            st.warning(f"Pedido #{selected_order_id} anulado y stock restaurado.")
+                            st.rerun()
+                    else:
+                        st.caption("Pedido ya anulado.")
+
                 details = get_order_details(int(selected_order_id))
                 if details:
                     df_det = pd.DataFrame(details).rename(
@@ -683,6 +790,7 @@ def render_orders() -> None:
         with st.container(border=True):
             st.subheader("Pedido Actual")
             customer_name = st.text_input("Nombre del cliente", value="Cliente General")
+            payment_method = st.selectbox("Método de pago", list(VALID_PAYMENT_METHODS))
 
             if st.session_state["cart"]:
                 summary = calculate_order_total(st.session_state["cart"])
@@ -720,11 +828,13 @@ def render_orders() -> None:
                         order_res = create_order(
                             items=st.session_state["cart"],
                             customer_name=customer_name,
+                            payment_method=payment_method,
                         )
                         st.session_state["cart"] = []
+                        st.session_state["last_receipt"] = order_res
                         st.success(
-                            f"Pedido #{order_res['order_id']} registrado por S/ {order_res['total']:.2f}. "
-                            f"Inventario actualizado automáticamente."
+                            f"Pedido #{order_res['order_id']} registrado por S/ {order_res['total']:.2f} "
+                            f"({order_res['payment_method']}). Inventario actualizado automáticamente."
                         )
                         if order_res["alert_summary"]["new_alerts"] > 0:
                             st.warning(
@@ -750,6 +860,15 @@ def render_orders() -> None:
                     "<h3 style='text-align:right; color:#706F5B;'>S/ 0.00</h3>",
                     unsafe_allow_html=True,
                 )
+
+            if st.session_state.get("last_receipt"):
+                rec = st.session_state["last_receipt"]
+                with st.expander(f"🧾 Comprobante Pedido #{rec['order_id']}", expanded=False):
+                    st.write(f"**Cliente:** {rec['customer_name']}")
+                    st.write(f"**Pago:** {rec['payment_method']} · **Fecha:** {rec['created_at']}")
+                    for it in rec["items"]:
+                        st.write(f"- {it['quantity']} × {it['name']}: S/ {it['subtotal']:.2f}")
+                    st.write(f"**Total:** S/ {rec['total']:.2f}")
 
 
 def render_inventory_automation() -> None:
@@ -864,6 +983,30 @@ def render_inventory_automation() -> None:
                         st.rerun()
                     except Exception as exc:
                         st.error(f"Error al registrar producto: {exc}")
+
+    if all_products:
+        with st.container(border=True):
+            st.subheader("✏️ Editar Producto Existente")
+            edit_map = {f"{p['name']} ({p['category']} — S/ {p['price']:.2f})": p for p in all_products}
+            edit_label = st.selectbox("Seleccionar producto a editar", list(edit_map.keys()))
+            ep = edit_map[edit_label]
+            with st.form("edit_product_form"):
+                ec1, ec2 = st.columns(2)
+                ed_name = ec1.text_input("Nombre", value=ep["name"])
+                cats = ["Café Caliente", "Café Frío", "Té e Infusiones", "Repostería"]
+                cat_idx = cats.index(ep["category"]) if ep["category"] in cats else 0
+                ed_cat = ec2.selectbox("Categoría", cats, index=cat_idx)
+                ec3, ec4, ec5 = st.columns(3)
+                ed_price = ec3.number_input("Precio (S/)", min_value=0.5, value=float(ep["price"]), step=0.5)
+                ed_min = ec4.number_input("Stock mínimo", min_value=0, value=int(ep["min_stock"]), step=1)
+                ed_unit = ec5.text_input("Unidad", value=ep["unit"])
+                if st.form_submit_button("Guardar cambios del producto", use_container_width=True):
+                    try:
+                        update_product(ep["id"], ed_name, ed_cat, ed_price, int(ed_min), ed_unit)
+                        st.success(f"Producto '{ed_name}' actualizado correctamente.")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Error al actualizar producto: {exc}")
 
     with st.container(border=True):
         st.subheader("Reporte Automatizado de Reposición")
