@@ -80,6 +80,10 @@ def init_db(db_path: Path | str | None = None, seed: bool = True) -> None:
                 resolved_at TEXT,
                 FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
             );
+
+            CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+            CREATE INDEX IF NOT EXISTS idx_order_items_product ON order_items(product_id);
+            CREATE INDEX IF NOT EXISTS idx_alerts_active ON inventory_alerts(product_id, is_active);
             """
         )
 

@@ -53,269 +53,288 @@ init_db()
 # Azul noche: #18263D | Pergamino: #E9DFC9 | Crema tarjeta: #F5EFE2
 # Oro envejecido: #B99A65 | Verde salvia: #706F5B | Tinta sepia: #493C36
 st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+    """<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
 
-    html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #493C36;
-    }
-    .stApp {
-        background-color: #E9DFC9;
-    }
-    .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 2.2rem;
-        max-width: 1380px;
-    }
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #493C36;
+}
+.stApp {
+    background-color: #E9DFC9;
+}
+header[data-testid="stHeader"] {
+    background: rgba(233, 223, 201, 0.85);
+    backdrop-filter: blur(6px);
+}
+.block-container {
+    padding-top: 3.6rem;
+    padding-bottom: 2.4rem;
+    max-width: 1380px;
+}
 
-    /* Barra lateral Azul Noche */
-    section[data-testid="stSidebar"] {
-        background-color: #18263D;
-        border-right: 1px solid #2A3C5A;
-    }
-    section[data-testid="stSidebar"] * {
-        color: #E9DFC9;
-    }
-    section[data-testid="stSidebar"] hr {
-        border-color: rgba(185, 154, 101, 0.28);
-    }
+/* Barra lateral Azul Noche */
+section[data-testid="stSidebar"] {
+    background-color: #18263D;
+    border-right: 1px solid #2A3C5A;
+}
+section[data-testid="stSidebar"] * {
+    color: #E9DFC9;
+}
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(185, 154, 101, 0.3);
+}
 
-    /* Navegación lateral: fondo más claro y acento oro envejecido */
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
-        display: none;
-    }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label {
-        padding: 0.62rem 0.9rem;
-        border-radius: 8px;
-        margin-bottom: 0.28rem;
-        border-left: 3px solid transparent;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
-        cursor: pointer;
-    }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
-        background-color: #21324F;
-    }
-    section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
-        background-color: #243757;
-        border-left: 3px solid #B99A65;
-        color: #F5EFE2 !important;
-        font-weight: 600;
-    }
+/* Navegación lateral (React Aria data-testid="stRadioOption") */
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > div > div:first-child {
+    display: none !important;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] {
+    width: 100%;
+    padding: 0.62rem 0.9rem !important;
+    border-radius: 8px !important;
+    margin-bottom: 0.25rem !important;
+    border-left: 3px solid transparent !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"]:hover {
+    background-color: #21324F !important;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] {
+    background-color: #243757 !important;
+    border-left: 3px solid #B99A65 !important;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: #F5EFE2 !important;
+    font-weight: 600 !important;
+}
 
-    /* Pills horizontales sobrios */
-    div[data-testid="stMainBlockContainer"] div[role="radiogroup"][aria-orientation="horizontal"] > label > div:first-child {
-        display: none;
-    }
-    div[data-testid="stMainBlockContainer"] div[role="radiogroup"][aria-orientation="horizontal"] > label {
-        background-color: #F5EFE2;
-        border: 1px solid #CBB994;
-        color: #493C36;
-        padding: 0.3rem 0.85rem;
-        border-radius: 999px;
-        margin-right: 0.35rem;
-        font-size: 0.84rem;
-    }
-    div[data-testid="stMainBlockContainer"] div[role="radiogroup"][aria-orientation="horizontal"] > label:has(input:checked) {
-        background-color: #18263D;
-        border-color: #18263D;
-        color: #E9DFC9;
-        font-weight: 600;
-    }
+/* Pills horizontales para filtros de categoría */
+div[data-testid="stMainBlockContainer"] div[data-testid="stRadioGroup"][aria-orientation="horizontal"] label[data-testid="stRadioOption"] > div > div:first-child {
+    display: none !important;
+}
+div[data-testid="stMainBlockContainer"] div[data-testid="stRadioGroup"][aria-orientation="horizontal"] label[data-testid="stRadioOption"] {
+    background-color: #FAF6EC !important;
+    border: 1px solid #CBB994 !important;
+    padding: 0.32rem 0.85rem !important;
+    border-radius: 999px !important;
+    margin-right: 0.35rem !important;
+    margin-bottom: 0.35rem !important;
+}
+div[data-testid="stMainBlockContainer"] div[data-testid="stRadioGroup"][aria-orientation="horizontal"] label[data-testid="stRadioOption"] p {
+    color: #493C36 !important;
+    font-size: 0.84rem !important;
+}
+div[data-testid="stMainBlockContainer"] div[data-testid="stRadioGroup"][aria-orientation="horizontal"] label[data-testid="stRadioOption"][data-selected="true"] {
+    background-color: #18263D !important;
+    border-color: #18263D !important;
+}
+div[data-testid="stMainBlockContainer"] div[data-testid="stRadioGroup"][aria-orientation="horizontal"] label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: #E9DFC9 !important;
+    font-weight: 600 !important;
+}
 
-    /* Tipografía Serif para encabezados */
-    h1, h2, h3, .luna-serif {
-        font-family: 'Cormorant Garamond', Georgia, serif !important;
-        color: #18263D;
-        letter-spacing: 0.01em;
-    }
+/* Tipografía Serif para encabezados */
+h1, h2, h3, .luna-serif {
+    font-family: 'Cormorant Garamond', Georgia, serif !important;
+    color: #18263D;
+    letter-spacing: 0.01em;
+}
 
-    /* Barra superior discreta */
-    .luna-topbar {
-        background-color: #F5EFE2;
-        border: 1px solid #CBB994;
-        border-radius: 10px;
-        padding: 0.95rem 1.35rem;
-        margin-bottom: 1.15rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 1rem;
-    }
-    .luna-topbar-title {
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #18263D;
-        margin: 0;
-        line-height: 1.1;
-    }
-    .luna-topbar-sub {
-        font-size: 0.86rem;
-        color: #706F5B;
-        margin-top: 0.2rem;
-    }
-    .luna-topbar-meta {
-        text-align: right;
-        font-size: 0.82rem;
-        color: #493C36;
-        flex-shrink: 0;
-    }
-    .luna-status-pill {
-        display: inline-block;
-        padding: 0.18rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.76rem;
-        font-weight: 600;
-        border: 1px solid #B99A65;
-        background-color: #EFE6D3;
-        color: #493C36;
-        margin-top: 0.25rem;
-    }
+/* Barra superior discreta */
+.luna-topbar {
+    background-color: #F5EFE2;
+    border: 1px solid #CBB994;
+    border-radius: 10px;
+    padding: 0.95rem 1.35rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.luna-topbar-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.72rem;
+    font-weight: 700;
+    color: #18263D;
+    margin: 0;
+    line-height: 1.15;
+}
+.luna-topbar-sub {
+    font-size: 0.86rem;
+    color: #706F5B;
+    margin-top: 0.2rem;
+}
+.luna-topbar-meta {
+    text-align: right;
+    font-size: 0.82rem;
+    color: #493C36;
+    flex-shrink: 0;
+}
+.luna-status-pill {
+    display: inline-block;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid #B99A65;
+    background-color: #EFE6D3;
+    color: #493C36;
+    margin-top: 0.25rem;
+}
 
-    /* Tarjetas de métricas */
-    div[data-testid="stMetric"] {
-        background-color: #F5EFE2;
-        border: 1px solid #CBB994;
-        border-top: 3px solid #B99A65;
-        padding: 0.95rem 1.05rem;
-        border-radius: 10px;
-    }
-    div[data-testid="stMetricLabel"] {
-        color: #706F5B !important;
-        font-size: 0.84rem !important;
-        font-weight: 600 !important;
-    }
-    div[data-testid="stMetricValue"] {
-        color: #18263D !important;
-        font-family: 'Cormorant Garamond', Georgia, serif !important;
-        font-weight: 700 !important;
-    }
+/* Tarjetas de métricas con altura uniforme */
+div[data-testid="stMetric"] {
+    background-color: #F5EFE2;
+    border: 1px solid #CBB994;
+    border-top: 3px solid #B99A65;
+    padding: 0.9rem 1.05rem;
+    border-radius: 10px;
+    min-height: 118px;
+}
+div[data-testid="stMetricLabel"] {
+    color: #706F5B !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+}
+div[data-testid="stMetricValue"] {
+    color: #18263D !important;
+    font-family: 'Cormorant Garamond', Georgia, serif !important;
+    font-weight: 700 !important;
+}
 
-    /* Contenedores con borde fino */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #F5EFE2;
-        border-color: #CBB994 !important;
-        border-radius: 10px !important;
-    }
+/* Contenedores con borde fino */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #F5EFE2;
+    border-color: #CBB994 !important;
+    border-radius: 10px !important;
+}
 
-    /* Tarjetas de producto en POS */
-    .pos-card {
-        background-color: #FAF6EC;
-        border: 1px solid #D3C3A3;
-        border-radius: 9px;
-        padding: 0.8rem 0.9rem 0.6rem 0.9rem;
-        margin-bottom: 0.35rem;
-    }
-    .pos-cat {
-        font-size: 0.73rem;
-        color: #706F5B;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-bottom: 0.2rem;
-    }
-    .pos-title {
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.08rem;
-        font-weight: 700;
-        color: #18263D;
-        min-height: 2.35rem;
-        line-height: 1.18;
-    }
-    .pos-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 0.4rem;
-        padding-top: 0.35rem;
-        border-top: 1px solid #E5DAC4;
-    }
-    .pos-price {
-        color: #493C36;
-        font-weight: 700;
-        font-size: 0.94rem;
-    }
-    .pos-stock {
-        font-size: 0.76rem;
-        color: #706F5B;
-    }
+/* Tarjetas de producto en POS con altura uniforme */
+.pos-card {
+    background-color: #FAF6EC;
+    border: 1px solid #D3C3A3;
+    border-radius: 9px;
+    padding: 0.8rem 0.9rem 0.65rem 0.9rem;
+    margin-bottom: 0.35rem;
+    min-height: 114px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.pos-cat {
+    font-size: 0.72rem;
+    color: #706F5B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+}
+.pos-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #18263D;
+    line-height: 1.18;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+.pos-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid #E5DAC4;
+    gap: 0.35rem;
+}
+.pos-price {
+    color: #18263D;
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+.pos-stock {
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
 
-    .empty-cart-box {
-        border: 1px dashed #B99A65;
-        border-radius: 9px;
-        padding: 1.35rem 1rem;
-        text-align: center;
-        color: #706F5B;
-        font-size: 0.86rem;
-        background-color: #FAF6EC;
-        margin: 0.5rem 0 0.8rem 0;
-    }
+.empty-cart-box {
+    border: 1px dashed #B99A65;
+    border-radius: 9px;
+    padding: 1.35rem 1rem;
+    text-align: center;
+    color: #706F5B;
+    font-size: 0.86rem;
+    background-color: #FAF6EC;
+    margin: 0.5rem 0 0.8rem 0;
+}
 
-    .ornament-divider {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.75rem;
-        margin: 0.35rem 0 0.9rem 0;
-        color: #B99A65;
-    }
-    .ornament-line {
-        height: 1px;
-        flex: 1;
-        background: linear-gradient(90deg, transparent, #B99A65, transparent);
-    }
+.ornament-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0.95rem 0;
+    color: #B99A65;
+}
+.ornament-line {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, #B99A65, transparent);
+}
 
-    /* Botones sobrios */
-    .stButton > button {
-        border-radius: 8px;
-        font-weight: 500;
-        border: 1px solid #CBB994;
-        background-color: #FAF6EC;
-        color: #493C36;
-    }
-    .stButton > button:hover {
-        border-color: #B99A65;
-        background-color: #EFE6D3;
-        color: #18263D;
-    }
-    .stButton > button[kind="primary"] {
-        background-color: #18263D;
-        border-color: #18263D;
-        color: #E9DFC9;
-    }
-    .stButton > button[kind="primary"]:hover {
-        background-color: #223554;
-        border-color: #B99A65;
-        color: #FFFFFF;
-    }
-    </style>
-    """,
+/* Botones sobrios */
+.stButton > button {
+    border-radius: 8px;
+    font-weight: 500;
+    border: 1px solid #CBB994;
+    background-color: #FAF6EC;
+    color: #493C36;
+}
+.stButton > button:hover {
+    border-color: #B99A65;
+    background-color: #EFE6D3;
+    color: #18263D;
+}
+.stButton > button[kind="primary"] {
+    background-color: #18263D;
+    border-color: #18263D;
+    color: #E9DFC9;
+}
+.stButton > button[kind="primary"]:hover {
+    background-color: #223554;
+    border-color: #B99A65;
+    color: #FFFFFF;
+}
+</style>""",
     unsafe_allow_html=True,
 )
 
-# Grabado SVG lineal monocromático (fases lunares y estrella astronómica)
-MOON_ENGRAVING_SVG = """
-<svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="20" cy="20" r="18" stroke="#B99A65" stroke-width="1" stroke-dasharray="2 2"/>
-  <path d="M23.5 10.5C17.9 11.1 14 16 14.5 21.5C15 26.8 19.6 30.8 25 30.5C21.3 29.2 18.8 25.6 18.8 21.3C18.8 16.5 20.8 12.6 23.5 10.5Z"
-        stroke="#B99A65" stroke-width="1.35" fill="rgba(185,154,101,0.16)"/>
-  <path d="M28 13V17M26 15H30" stroke="#B99A65" stroke-width="1.1" stroke-linecap="round"/>
-  <circle cx="12" cy="12" r="1" fill="#B99A65"/>
-</svg>
-"""
+# HTML sin indentación para evitar que Markdown lo interprete como bloque <pre><code>
+MOON_ENGRAVING_SVG = (
+    '<svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<circle cx="20" cy="20" r="18" stroke="#B99A65" stroke-width="1" stroke-dasharray="2 2"/>'
+    '<path d="M23.5 10.5C17.9 11.1 14 16 14.5 21.5C15 26.8 19.6 30.8 25 30.5C21.3 29.2 18.8 25.6 18.8 21.3C18.8 16.5 20.8 12.6 23.5 10.5Z" '
+    'stroke="#B99A65" stroke-width="1.35" fill="rgba(185,154,101,0.16)"/>'
+    '<path d="M28 13V17M26 15H30" stroke="#B99A65" stroke-width="1.1" stroke-linecap="round"/>'
+    '<circle cx="12" cy="12" r="1" fill="#B99A65"/>'
+    '</svg>'
+)
 
-BOTANICAL_DIVIDER_SVG = """
-<div class="ornament-divider">
-  <div class="ornament-line"></div>
-  <svg width="56" height="14" viewBox="0 0 56 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="12" cy="7" r="3" stroke="#B99A65" stroke-width="1"/>
-    <path d="M28 1.5L29.2 5.8L33.5 7L29.2 8.2L28 12.5L26.8 8.2L22.5 7L26.8 5.8L28 1.5Z" stroke="#B99A65" stroke-width="1"/>
-    <path d="M44 4C42.3 4.5 41.3 6 41.5 7.7C41.7 9.3 43.2 10.4 44.8 10.1C43.5 9.6 42.8 8.4 42.8 7C42.8 5.6 43.3 4.6 44 4Z" stroke="#B99A65" stroke-width="1"/>
-  </svg>
-  <div class="ornament-line"></div>
-</div>
-"""
+BOTANICAL_DIVIDER_SVG = (
+    '<div class="ornament-divider">'
+    '<div class="ornament-line"></div>'
+    '<svg width="56" height="14" viewBox="0 0 56 14" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<circle cx="12" cy="7" r="3" stroke="#B99A65" stroke-width="1"/>'
+    '<path d="M28 1.5L29.2 5.8L33.5 7L29.2 8.2L28 12.5L26.8 8.2L22.5 7L26.8 5.8L28 1.5Z" stroke="#B99A65" stroke-width="1"/>'
+    '<path d="M44 4C42.3 4.5 41.3 6 41.5 7.7C41.7 9.3 43.2 10.4 44.8 10.1C43.5 9.6 42.8 8.4 42.8 7C42.8 5.6 43.3 4.6 44 4Z" stroke="#B99A65" stroke-width="1"/>'
+    '</svg>'
+    '<div class="ornament-line"></div>'
+    '</div>'
+)
 
 
 def _stock_status_label(stock: int, min_stock: int) -> str:
@@ -332,22 +351,20 @@ def _topbar(title: str, subtitle: str) -> None:
     status_text = (
         f"⚠️ {alerts_count} alerta(s) activas" if alerts_count else "🌿 Inventario en orden"
     )
-    st.markdown(
-        f"""
-        <div class="luna-topbar">
-            <div>
-                <div class="luna-topbar-title">{title}</div>
-                <div class="luna-topbar-sub">{subtitle}</div>
-            </div>
-            <div class="luna-topbar-meta">
-                <div>📅 {today_str} · Administración</div>
-                <div class="luna-status-pill">{status_text}</div>
-            </div>
-        </div>
-        {BOTANICAL_DIVIDER_SVG}
-        """,
-        unsafe_allow_html=True,
+    html = (
+        '<div class="luna-topbar">'
+        '<div>'
+        f'<div class="luna-topbar-title">{title}</div>'
+        f'<div class="luna-topbar-sub">{subtitle}</div>'
+        '</div>'
+        '<div class="luna-topbar-meta">'
+        f'<div>📅 {today_str} · Administración</div>'
+        f'<div class="luna-status-pill">{status_text}</div>'
+        '</div>'
+        '</div>'
+        f'{BOTANICAL_DIVIDER_SVG}'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def _add_to_cart(product_id: int, quantity: int, max_stock: int) -> None:
@@ -367,22 +384,20 @@ def _add_to_cart(product_id: int, quantity: int, max_stock: int) -> None:
 
 def render_sidebar() -> str:
     with st.sidebar:
-        st.markdown(
-            f"""
-            <div style="display:flex; align-items:center; gap:0.75rem; padding:0.3rem 0.2rem 0.6rem 0.2rem;">
-                {MOON_ENGRAVING_SVG}
-                <div>
-                    <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:1.45rem; font-weight:700; color:#E9DFC9; line-height:1.05;">
-                        Luna Café
-                    </div>
-                    <div style="font-size:0.76rem; color:#B99A65; letter-spacing:0.04em;">
-                        CAFETERÍA &amp; PASTELERÍA
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        brand_html = (
+            '<div style="display:flex; align-items:center; gap:0.75rem; padding:0.35rem 0.2rem 0.6rem 0.2rem;">'
+            f'{MOON_ENGRAVING_SVG}'
+            '<div>'
+            '<div style="font-family:\'Cormorant Garamond\', Georgia, serif; font-size:1.5rem; font-weight:700; color:#E9DFC9; line-height:1.05;">'
+            'Luna Café'
+            '</div>'
+            '<div style="font-size:0.74rem; color:#B99A65; letter-spacing:0.06em;">'
+            'CAFETERÍA &amp; PASTELERÍA'
+            '</div>'
+            '</div>'
+            '</div>'
         )
+        st.markdown(brand_html, unsafe_allow_html=True)
         st.divider()
 
         page = st.radio(
@@ -436,9 +451,9 @@ def render_dashboard() -> None:
     alerts = get_active_alerts()
     if alerts:
         with st.expander(f"⚠️ Alertas Activas de Inventario ({len(alerts)})", expanded=True):
-            alert_cols = st.columns(min(3, len(alerts)))
+            alert_cols = st.columns(2)
             for idx, alert in enumerate(alerts):
-                with alert_cols[idx % len(alert_cols)]:
+                with alert_cols[idx % 2]:
                     if alert["alert_level"] == "CRÍTICO":
                         st.error(f"**{alert['alert_level']}** — {alert['message']}")
                     else:
@@ -462,8 +477,10 @@ def render_dashboard() -> None:
                 )
                 fig_daily.update_traces(fillcolor="rgba(185, 154, 101, 0.28)", line_color="#18263D")
                 fig_daily.update_layout(
-                    height=315,
-                    margin=dict(l=10, r=10, t=10, b=10),
+                    height=320,
+                    margin=dict(l=20, r=20, t=15, b=20),
+                    xaxis=dict(automargin=True),
+                    yaxis=dict(automargin=True),
                     plot_bgcolor="rgba(0,0,0,0)",
                     paper_bgcolor="rgba(0,0,0,0)",
                     font=dict(color="#493C36"),
@@ -483,14 +500,15 @@ def render_dashboard() -> None:
                     x="units_sold",
                     y="name",
                     orientation="h",
-                    text="units_sold",
-                    labels={"units_sold": "Unidades vendidas", "name": "Producto"},
+                    labels={"units_sold": "Unidades vendidas", "name": ""},
                     color="revenue",
                     color_continuous_scale=["#D3C3A3", "#B99A65", "#18263D"],
                 )
                 fig_top.update_layout(
-                    height=315,
-                    margin=dict(l=10, r=10, t=10, b=10),
+                    height=320,
+                    margin=dict(l=15, r=20, t=15, b=20),
+                    xaxis=dict(automargin=True),
+                    yaxis=dict(automargin=True),
                     coloraxis_showscale=False,
                     plot_bgcolor="rgba(0,0,0,0)",
                     paper_bgcolor="rgba(0,0,0,0)",
@@ -512,12 +530,14 @@ def render_dashboard() -> None:
                     df_cat,
                     names="category",
                     values="revenue",
-                    hole=0.52,
+                    hole=0.5,
                     color_discrete_sequence=["#18263D", "#B99A65", "#706F5B", "#493C36"],
                 )
+                fig_cat.update_traces(textposition="inside", textinfo="percent")
                 fig_cat.update_layout(
-                    height=315,
-                    margin=dict(l=10, r=10, t=10, b=10),
+                    height=320,
+                    margin=dict(l=15, r=15, t=15, b=40),
+                    legend=dict(orientation="h", yanchor="top", y=-0.08, xanchor="center", x=0.5),
                     paper_bgcolor="rgba(0,0,0,0)",
                     font=dict(color="#493C36"),
                 )
@@ -585,22 +605,18 @@ def render_orders() -> None:
                 for idx, prod in enumerate(filtered_avail):
                     with grid_cols[idx % 3]:
                         stock_color = "#B45309" if prod["stock"] <= prod["min_stock"] else "#706F5B"
-                        st.markdown(
-                            f"""
-                            <div class="pos-card">
-                                <div class="pos-cat">{prod['category']}</div>
-                                <div class="pos-title">{prod['name']}</div>
-                                <div class="pos-footer">
-                                    <span class="pos-price">S/ {prod['price']:.2f}</span>
-                                    <span class="pos-stock" style="color:{stock_color};">
-                                        {prod['stock']} {prod['unit']}
-                                    </span>
-                                </div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
+                        card_html = (
+                            '<div class="pos-card">'
+                            f'<div class="pos-cat">{prod["category"]}</div>'
+                            f'<div class="pos-title">{prod["name"]}</div>'
+                            '<div class="pos-footer">'
+                            f'<span class="pos-price">S/ {prod["price"]:.2f}</span>'
+                            f'<span class="pos-stock" style="color:{stock_color};">{prod["stock"]} {prod["unit"]}</span>'
+                            '</div>'
+                            '</div>'
                         )
-                        if st.button("＋ Agregar", key=f"quick_{prod['id']}", use_container_width=True):
+                        st.markdown(card_html, unsafe_allow_html=True)
+                        if st.button("+ Agregar", key=f"quick_{prod['id']}", use_container_width=True):
                             _add_to_cart(prod["id"], 1, int(prod["stock"]))
                             st.rerun()
 
@@ -671,26 +687,21 @@ def render_orders() -> None:
             if st.session_state["cart"]:
                 summary = calculate_order_total(st.session_state["cart"])
                 for item in summary["items"]:
-                    c_name, c_minus, c_qty, c_plus, c_sub, c_del = st.columns([2.5, 0.7, 0.6, 0.7, 1.3, 0.7])
-                    c_name.markdown(f"**{item['name']}**")
-                    if c_minus.button("−", key=f"dec_{item['product_id']}"):
+                    st.markdown(
+                        f"**{item['name']}** — {item['quantity']} × S/ {item['unit_price']:.2f} "
+                        f"= **S/ {item['subtotal']:.2f}**"
+                    )
+                    b_minus, b_plus, b_del = st.columns(3)
+                    if b_minus.button("−1", key=f"dec_{item['product_id']}", use_container_width=True):
                         for c in st.session_state["cart"]:
                             if c["product_id"] == item["product_id"]:
                                 c["quantity"] -= 1
                         st.session_state["cart"] = [c for c in st.session_state["cart"] if c["quantity"] > 0]
                         st.rerun()
-                    c_qty.markdown(
-                        f"<div style='text-align:center; padding-top:6px;'><b>{item['quantity']}</b></div>",
-                        unsafe_allow_html=True,
-                    )
-                    if c_plus.button("＋", key=f"inc_{item['product_id']}"):
+                    if b_plus.button("+1", key=f"inc_{item['product_id']}", use_container_width=True):
                         _add_to_cart(item["product_id"], 1, item["available_stock"])
                         st.rerun()
-                    c_sub.markdown(
-                        f"<div style='padding-top:6px; color:#18263D;'><b>S/ {item['subtotal']:.2f}</b></div>",
-                        unsafe_allow_html=True,
-                    )
-                    if c_del.button("✕", key=f"rem_{item['product_id']}"):
+                    if b_del.button("Quitar", key=f"rem_{item['product_id']}", use_container_width=True):
                         st.session_state["cart"] = [
                             c for c in st.session_state["cart"] if c["product_id"] != item["product_id"]
                         ]
@@ -751,9 +762,9 @@ def render_inventory_automation() -> None:
     if alerts:
         with st.container(border=True):
             st.subheader(f"Alertas Automáticas Activas ({len(alerts)})")
-            cols = st.columns(min(3, len(alerts)))
+            cols = st.columns(2)
             for idx, alert in enumerate(alerts):
-                with cols[idx % len(cols)]:
+                with cols[idx % 2]:
                     if alert["alert_level"] == "CRÍTICO":
                         st.error(f"**{alert['alert_level']}** — {alert['message']}")
                     else:

@@ -41,6 +41,16 @@ def test_user_flow_create_order_from_ui(tmp_path: Path, monkeypatch) -> None:
     add_btn.click().run()
     assert not at.exception
 
+    # Incrementar cantidad con botón +1 dentro del carrito
+    inc_btn = next(b for b in at.button if b.label == "+1")
+    inc_btn.click().run()
+    assert not at.exception
+
+    # Decrementar cantidad con botón −1 dentro del carrito
+    dec_btn = next(b for b in at.button if b.label == "−1")
+    dec_btn.click().run()
+    assert not at.exception
+
     # Confirmar pedido
     customer_input = next(t for t in at.text_input if t.label == "Nombre del cliente")
     customer_input.set_value("Lucía Prueba UI")
