@@ -193,7 +193,7 @@ div[data-testid="stMetric"] {
     border-top: 3px solid #B99A65;
     padding: 0.9rem 1.05rem;
     border-radius: 10px;
-    min-height: 118px;
+    min-height: 132px;
 }
 div[data-testid="stMetricLabel"] {
     color: #706F5B !important;
@@ -701,7 +701,7 @@ def render_orders() -> None:
                     if b_plus.button("+1", key=f"inc_{item['product_id']}", use_container_width=True):
                         _add_to_cart(item["product_id"], 1, item["available_stock"])
                         st.rerun()
-                    if b_del.button("Quitar", key=f"rem_{item['product_id']}", use_container_width=True):
+                    if b_del.button("✕", key=f"rem_{item['product_id']}", use_container_width=True):
                         st.session_state["cart"] = [
                             c for c in st.session_state["cart"] if c["product_id"] != item["product_id"]
                         ]
